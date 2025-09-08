@@ -1,0 +1,13 @@
+﻿@inherits LayoutComponentBase
+@using blazorwasm_shopping_cart.Components
+@using blazorwasm_shopping_cart.Shared.Components
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <NavigationHeader />
+
+    <main class="flex-1">
+        @Body
+    </main>
+
+    <Footer />
+</div>

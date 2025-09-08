@@ -1,0 +1,20 @@
+<div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50">
+    <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Profile</a>
+    <a href="/orders" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Orders</a>
+    <a href="/settings" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">Settings</a>
+    <div class="border-t border-gray-200 my-2"></div>
+    <button @onclick="SignOut"
+        class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">Sign Out</button>
+</div>
+
+@code
+{
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private async Task SignOut()
+    {
+        // Implement sign out logic
+        await OnClose.InvokeAsync();
+    }
+}

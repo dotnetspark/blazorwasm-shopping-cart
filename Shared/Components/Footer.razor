@@ -1,0 +1,21 @@
+@using blazorwasm_shopping_cart.Shared
+
+<div aria-hidden="true" class="h-14 md:h-48"></div>
+
+@* full footer kept for md+ screens only; hidden on small screens *@
+<footer class="hidden md:block md:fixed md:bottom-0 md:left-0 md:w-full bg-white border-t border-gray-200 md:z-30">
+    <!-- keep footer compact on mobile, allow scrolling if content is taller than viewport -->
+    <div class="container mx-auto px-4 py-6 md:py-12 max-h-60 md:max-h-full overflow-y-auto">
+        <div class="grid md:grid-cols-4 gap-6 md:gap-8">
+            <FooterBrand />
+            <FooterLinks Title="Shop" Links="@FooterLinksData.ShopLinks" />
+            <FooterLinks Title="Support" Links="@FooterLinksData.SupportLinks" />
+            <FooterLinks Title="Contact" Links="@FooterLinksData.ContactLinks" IsExternal="true" />
+        </div>
+    </div>
+</footer>
+
+@* mobile-only compact bar (renders under md breakpoint) *@
+<div class="md:hidden">
+    <MobileFooter />
+</div>

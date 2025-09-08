@@ -1,0 +1,180 @@
+@page "/checkout"
+@using blazorwasm_shopping_cart.Models
+@using blazorwasm_shopping_cart.Services
+@using System.Net.Http.Json
+@inject CartService CartService
+@inject HttpClient Http
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="container mx-auto px-4 py-8 pb-24">
+    <h1 class="text-2xl font-semibold mb-4">Checkout</h1>
+
+    @if (items == null)
+    {
+        <p>Loading…</p>
+    }
+    else if (!items.Any())
+    {
+        <div class="py-12 text-center">
+            <p class="text-lg text-gray-700 mb-4">Your cart is empty.</p>
+            <a href="/products" class="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md">Browse products</a>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-4">
+            <div class="bg-white rounded-lg p-4 shadow-sm">
+                <h2 class="font-medium mb-2">Order summary</h2>
+                <ul class="space-y-3">
+                    @foreach (var it in items)
+                    {
+                        <li class="flex items-center gap-3">
+                            <img src="@it.Image" alt="@it.ProductName"
+                                class="w-14 h-14 object-cover rounded-md flex-shrink-0" />
+                            <div class="flex-1 min-w-0">
+                                <div class="text-sm font-medium truncate">@it.ProductName</div>
+                                <div class="text-xs text-gray-600">Qty: @it.Quantity × $@it.Price.ToString("F2")</div>
+                            </div>
+                            <div class="text-sm font-medium">$@((it.Price * it.Quantity).ToString("F2"))</div>
+                        </li>
+                    }
+                </ul>
+
+                <div class="mt-4 flex items-center justify-between">
+                    <div class="text-lg font-medium">Total</div>
+                    <div class="text-lg font-semibold text-indigo-600">$@total.ToString("F2")</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg p-4 shadow-sm">
+                <h3 class="font-medium mb-4">Ready to checkout?</h3>
+                <p class="text-sm text-gray-600 mb-4">
+                    You'll be redirected to Stripe's secure checkout page to enter your payment and contact information.
+                </p>
+
+                <div class="flex gap-3">
+                    <button class="flex-1 bg-gray-100 px-4 py-2 rounded-md hover:bg-gray-200" @onclick="ContinueShopping"
+                        disabled="@isProcessing">Continue shopping</button>
+                    <button class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700"
+                        @onclick="RedirectToStripeAsync" disabled="@(!CanCheckout || isProcessing)">
+                        @if (isProcessing)
+                        {
+                            <span>Processing…</span>
+                        }
+                        else
+                        {
+                            <span>Checkout with Stripe</span>
+                        }
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="mt-3 text-sm text-red-600">@error</div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<CartItem> items = new();
+    private decimal total;
+    private bool isProcessing = false;
+    private string? error;
+
+    protected override Task OnInitializedAsync()
+    {
+        Refresh();
+        CartService.OnChange += HandleCartChange;
+        return Task.CompletedTask;
+    }
+
+    private void HandleCartChange(object? sender, CartChangedEventArgs e)
+    {
+        Refresh();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Refresh()
+    {
+        items = CartService.GetItems();
+        total = CartService.GetTotal();
+    }
+
+    private bool CanCheckout => items != null && items.Any();
+
+    private void ContinueShopping() => Nav.NavigateTo("/products");
+
+    private async Task RedirectToStripeAsync()
+    {
+        if (!CanCheckout) return;
+
+        isProcessing = true;
+        error = null;
+
+        try
+        {
+            var payload = new
+            {
+                Items = items.Select(i => new
+                {
+                    ProductId = i.ProductId,
+                    Name = i.ProductName,
+                    Price = i.Price,
+                    Quantity = i.Quantity,
+                    Image = i.Image
+                }).ToList(),
+                SuccessUrl = $"{Nav.BaseUri}checkout/success",
+                CancelUrl = $"{Nav.BaseUri}checkout/cancel"
+            };
+
+            // Replace with your actual Azure Function URL
+            var azureFunctionUrl = "https://your-function-app.azurewebsites.net/api/create-stripe-session";
+
+            var response = await Http.PostAsJsonAsync(azureFunctionUrl, payload);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                error = $"Payment setup failed: {response.StatusCode} - {errorContent}";
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<StripeSessionResult>();
+
+            if (result?.CheckoutUrl is not null)
+            {
+                // Clear cart before redirecting to payment
+                CartService.Clear();
+
+                // Redirect to Stripe Checkout (full page redirect)
+                Nav.NavigateTo(result.CheckoutUrl, true);
+            }
+            else
+            {
+                error = "Invalid response from payment service.";
+            }
+        }
+        catch (Exception ex)
+        {
+            error = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private class StripeSessionResult
+    {
+        public string? CheckoutUrl { get; set; }
+        public string? SessionId { get; set; }
+    }
+
+    public void Dispose()
+    {
+        CartService.OnChange -= HandleCartChange;
+    }
+}

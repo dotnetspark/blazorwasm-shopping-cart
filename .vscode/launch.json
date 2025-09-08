@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": ".NET Launch (web)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "watch:css",
+            "program": "${workspaceFolder}/bin/Debug/net9.0/blazorwasm-shopping-cart.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            },
+            "launchBrowser": {
+                "enabled": true,
+                "args": "${auto-detect-url}"
+            }
+        }
+    ]
+}

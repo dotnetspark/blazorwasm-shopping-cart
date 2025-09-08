@@ -1,0 +1,13 @@
+@using blazorwasm_shopping_cart.Models
+
+<div class="grid md:grid-cols-2 gap-6">
+    @foreach (var product in Products)
+    {
+        <ProductCard Product="product" OnAddToCart="OnAddToCart" @key="product.Id" />
+    }
+</div>
+
+@code {
+    [Parameter] public List<Product> Products { get; set; } = new();
+    [Parameter] public EventCallback<Product> OnAddToCart { get; set; }
+}

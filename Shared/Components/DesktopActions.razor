@@ -1,0 +1,90 @@
+@using blazorwasm_shopping_cart.Services
+@inject NavigationManager Nav
+@inject CartService CartService
+@implements IDisposable
+
+<div class="hidden md:flex items-center space-x-4">
+    <div class="relative">
+        <button @onclick="GoToCart"
+            class="flex items-center space-x-2 p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+            aria-label="View cart">
+            <div class="relative">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 7M7 13l-2 5h13" />
+                </svg>
+
+                @if (itemCount > 0)
+                {
+                    <span
+                        class="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full min-w-[20px] h-5">
+                        @itemCount
+                    </span>
+                }
+            </div>
+            <span class="text-sm font-medium">Cart</span>
+        </button>
+    </div>
+
+    <div class="relative">
+        <button @onclick="ToggleMenu"
+            class="flex items-center space-x-2 p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="text-sm font-medium">Account</span>
+        </button>
+
+        @if (showMenu)
+        {
+            <UserMenuDropdown OnClose="CloseMenu" />
+        }
+    </div>
+</div>
+
+@code
+{
+    private bool showMenu = false;
+    private int itemCount = 0;
+
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("DesktopActions: OnInitialized called");
+        UpdateCount();
+        Console.WriteLine("DesktopActions: Subscribing to CartService.OnChange");
+        CartService.OnChange += HandleCartChange;
+    }
+
+    private void ToggleMenu()
+    {
+        showMenu = !showMenu;
+    }
+
+    private void CloseMenu()
+    {
+        showMenu = false;
+    }
+
+    private void HandleCartChange(object? sender, CartChangedEventArgs e)
+    {
+        // Debug: confirm event is received
+        Console.WriteLine($"Cart changed: {e.ChangeType}, ProductId: {e.ProductId}");
+        UpdateCount();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateCount()
+    {
+        var newCount = CartService.GetItems().Sum(i => i.Quantity);
+        Console.WriteLine($"Updating cart count from {itemCount} to {newCount}");
+        itemCount = CartService.GetItems().Sum(i => i.Quantity);
+    }
+
+    private void GoToCart() => Nav.NavigateTo("/cart");
+
+    public void Dispose()
+    {
+        CartService.OnChange -= HandleCartChange;
+    }
+}

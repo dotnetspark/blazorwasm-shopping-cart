@@ -1,0 +1,40 @@
+@using blazorwasm_shopping_cart.Models
+
+<div class="bg-white rounded-2xl shadow-xl p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Your Cart</h2>
+        <div class="bg-blue-100 text-blue-800 rounded-full px-3 py-1 text-sm font-medium">
+            @CartItems.Count items
+        </div>
+    </div>
+
+    @if (!CartItems.Any())
+    {
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <p class="text-gray-500 mb-2">Your cart is empty</p>
+            <p class="text-sm text-gray-400">Add some products to get started!</p>
+        </div>
+    }
+    else
+    {
+        <div class="space-y-4 mb-6 max-h-96 overflow-y-auto">
+            @foreach (var item in CartItems)
+            {
+                <CartItemComponent Item="item" OnUpdateQuantity="OnUpdateQuantity" OnRemove="OnRemoveItem" />
+            }
+        </div>
+
+        <CartSummary CartItems="CartItems" OnCheckout="OnCheckout" />
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<CartItem> CartItems { get; set; } = new List<CartItem>();
+    [Parameter] public EventCallback<(int productId, int quantity)> OnUpdateQuantity { get; set; }
+    [Parameter] public EventCallback<int> OnRemoveItem { get; set; }
+    [Parameter] public EventCallback OnCheckout { get; set; }
+}

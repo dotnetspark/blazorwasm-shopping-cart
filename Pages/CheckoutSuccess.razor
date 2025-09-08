@@ -1,0 +1,35 @@
+@page "/checkout/success"
+@using Microsoft.AspNetCore.Components
+@inject NavigationManager Nav
+
+<div class="container mx-auto px-4 py-8 pb-24">
+    <div class="max-w-md mx-auto text-center">
+        <div class="mb-6">
+            <div class="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+        </div>
+
+        <h1 class="text-2xl font-semibold text-gray-900 mb-2">Payment Successful!</h1>
+        <p class="text-gray-600 mb-6">
+            Thank you for your purchase. Your order has been confirmed and you'll receive an email receipt shortly.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button @onclick="ContinueShopping"
+                class="bg-indigo-600 text-white px-6 py-2 rounded-md hover:bg-indigo-700">
+                Continue Shopping
+            </button>
+            <button @onclick="ViewOrders" class="bg-gray-100 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-200">
+                View Orders
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void ContinueShopping() => Nav.NavigateTo("/products");
+    private void ViewOrders() => Nav.NavigateTo("/orders");
+}

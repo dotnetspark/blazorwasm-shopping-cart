@@ -1,0 +1,26 @@
+﻿@using blazorwasm_shopping_cart.Pages
+
+<ErrorBoundary>
+    <ChildContent>
+        <Router AppAssembly="@typeof(Program).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+            <NotFound>
+                <LayoutView Layout="@typeof(MainLayout)">
+                    <NotFound />
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </ChildContent>
+    <ErrorContent>
+        @if (context is Exception ex)
+        {
+            <div class="m-4 p-4 border border-red-400 rounded bg-red-50 text-red-800">
+                <h2>An unhandled exception occurred</h2>
+                <pre>@ex.ToString()</pre>
+            </div>
+        }
+    </ErrorContent>
+</ErrorBoundary>

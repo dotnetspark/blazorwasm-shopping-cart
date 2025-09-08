@@ -1,0 +1,23 @@
+<div class="space-y-4">
+    <h3 class="text-lg font-semibold text-gray-900">@Title</h3>
+    <div class="space-y-2">
+        @foreach (var link in Links)
+        {
+            <a href="@link.Value" class="block text-gray-600 hover:text-blue-600 transition-colors"
+                target="@(!IsExternal ? "_self" : "_blank")" rel="noopener noreferrer">
+                @link.Key
+            </a>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public Dictionary<string, string> Links { get; set; } = new();
+
+    [Parameter]
+    public bool IsExternal { get; set; } = false;
+}

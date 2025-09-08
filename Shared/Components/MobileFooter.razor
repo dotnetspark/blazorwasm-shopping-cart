@@ -1,0 +1,128 @@
+@using blazorwasm_shopping_cart.Shared
+@using Microsoft.AspNetCore.Components.Web
+
+@* Compact mobile action bar + slide-up bottom sheet with footer links *@
+<div>
+    @* backdrop shown when sheet open *@
+    @if (isOpen)
+    {
+        <div class="fixed inset-0 bg-black bg-opacity-40 z-30" @onclick="CloseSheet" aria-hidden="true"></div>
+    }
+
+    @* bottom sheet *@
+    <div id="mobile-footer-sheet"
+        class="@($"fixed left-0 right-0 bottom-0 z-40 transform transition-transform duration-300 {(isOpen ? "translate-y-0" : "translate-y-full")}")"
+        aria-hidden="@(!isOpen)" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-t-lg shadow-xl max-h-[70vh] overflow-y-auto">
+            <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+                <div class="w-full flex items-center gap-3">
+                    <div class="w-10 h-0.5 bg-gray-200 rounded self-start mx-auto"></div>
+                </div>
+                <button @ref="closeButtonRef" class="text-gray-600 text-sm" @onclick="CloseSheet"
+                    aria-label="Close">Close</button>
+            </div>
+
+            @* listen for Escape key on the sheet container; ensure focus when opened *@
+            <div tabindex="0" @onkeydown="HandleKeyDown" class="px-4 pb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Shop</h3>
+                        <ul class="space-y-2 text-sm">
+                            @foreach (var kv in FooterLinksData.ShopLinks)
+                            {
+                                <li><a href="@kv.Value" class="text-gray-700 hover:underline">@kv.Key</a></li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Support</h3>
+                        <ul class="space-y-2 text-sm">
+                            @foreach (var kv in FooterLinksData.SupportLinks)
+                            {
+                                <li><a href="@kv.Value" class="text-gray-700 hover:underline">@kv.Key</a></li>
+                            }
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-900 mb-2">Contact</h3>
+                        <ul class="space-y-2 text-sm">
+                            @foreach (var kv in FooterLinksData.ContactLinks)
+                            {
+                                var isMail = kv.Value.StartsWith("mailto:");
+                                <li>
+                                    <a href="@kv.Value" target="@(!isMail ? "_blank" : null)"
+                                        rel="@(!isMail ? "noopener noreferrer" : null)"
+                                        class="text-gray-700 hover:underline">@kv.Key</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* compact action bar shown on mobile *@
+    <div class="fixed left-0 right-0 bottom-0 z-40 border-t border-gray-200 bg-white">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex items-center justify-between h-14">
+                <a href="/" class="flex-1 text-center text-gray-700 hover:text-indigo-600">
+                    <div class="text-lg">🏠</div>
+                    <div class="text-xs">Home</div>
+                </a>
+
+                <a href="/search" class="flex-1 text-center text-gray-700 hover:text-indigo-600">
+                    <div class="text-lg">🔎</div>
+                    <div class="text-xs">Search</div>
+                </a>
+
+                <a href="/cart" class="flex-1 text-center text-gray-700 hover:text-indigo-600">
+                    <div class="text-lg">🛒</div>
+                    <div class="text-xs">Cart</div>
+                </a>
+
+                <button class="flex-1 text-center text-gray-700 hover:text-indigo-600" @onclick="ToggleSheet"
+                    aria-expanded="@isOpen" aria-controls="mobile-footer-sheet">
+                    <div class="text-lg">⋯</div>
+                    <div class="text-xs">More</div>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool isOpen = false;
+    private ElementReference closeButtonRef;
+    private bool shouldFocusClose;
+
+    private void ToggleSheet()
+    {
+        isOpen = !isOpen;
+        if (isOpen) shouldFocusClose = true;
+    }
+
+    private void CloseSheet()
+    {
+        isOpen = false;
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            CloseSheet();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (shouldFocusClose && isOpen)
+        {
+            shouldFocusClose = false;
+            await closeButtonRef.FocusAsync();
+        }
+    }
+}

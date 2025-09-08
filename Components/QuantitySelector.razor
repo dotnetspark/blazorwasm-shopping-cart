@@ -1,0 +1,35 @@
+<div class="flex items-center border border-gray-300 rounded-lg">
+    <button @onclick="DecreaseQuantity" class="p-2 hover:bg-gray-100 transition-colors duration-200 rounded-l-lg">
+        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+        </svg>
+    </button>
+
+    <div class="px-4 py-2 min-w-[3rem] text-center font-medium bg-white">
+        @Quantity
+    </div>
+
+    <button @onclick="IncreaseQuantity" class="p-2 hover:bg-gray-100 transition-colors duration-200 rounded-r-lg">
+        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+    </button>
+</div>
+
+@code {
+    [Parameter] public int Quantity { get; set; }
+    [Parameter] public EventCallback<int> OnQuantityChange { get; set; }
+
+    private async Task IncreaseQuantity()
+    {
+        await OnQuantityChange.InvokeAsync(Quantity + 1);
+    }
+
+    private async Task DecreaseQuantity()
+    {
+        if (Quantity > 1)
+        {
+            await OnQuantityChange.InvokeAsync(Quantity - 1);
+        }
+    }
+}
